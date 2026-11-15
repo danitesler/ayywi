@@ -33,6 +33,7 @@ export const PUBLIC_HOOKS = {
   "--ayy-gap":"Gap for .ayy-stack / .ayy-cluster / .ayy-grid / .ayy-spread / .ayy-split and the carousel track.",
   "--ayy-min": "Narrowest column of .ayy-grid (default 16rem) before it drops a column; the aside width of .ayy-split (default 18rem).",
   "--ayy-ratio": "A picture's shape, width ÷ height (1.6, or 1440 / 900), set on a card toast or a view Card's .ayy-card__view-media: the card follows it, within its own minimum and maximum height. Default 16 / 10.",
+  "--ayy-toast-preview-height": "The tallest a text toast's preview grows before it scrolls inside, set on a .ayy-toast--text. Default 11rem.",
   "--ayy-slide": "Width of each carousel slide (default min(22rem, 85%)).",
 };
 

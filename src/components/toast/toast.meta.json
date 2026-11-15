@@ -16,6 +16,7 @@
     "ayy-toast--card-split": "Split card toast variant with media preview thumbnail and text content details.",
     "ayy-toast--card-split--vertical": "Vertical split card toast variant with media preview stacked above text details.",
     "ayy-toast--long": "Long text variant with normal text size and copy button.",
+    "ayy-toast--text": "Text preview variant: a title over a small scrollable preview of captured text, with copy button.",
     "ayy-toast--inline": "Inline feedback pill embedded in a card, toolbar, or form without a toaster region.",
     "ayy-toast--inline--success": "Success tone for inline toast.",
     "ayy-toast--inline--busy": "Busy tone for inline toast with spinner.",
@@ -29,6 +30,7 @@
     "ayy-toast__close": "Close button.",
     "ayy-toast__backdrop": "Blurred backdrop image behind preview.",
     "ayy-toast__image": "Foreground preview image or video frame.",
+    "ayy-toast__preview": "Scrollable, selectable text preview inside a text toast; holds plain text or formatted elements.",
     "ayy-toast__thumb": "Thumbnail container for split card toast preview image.",
     "ayy-toast__media": "Video or GIF duration badge.",
     "ayy-toast__scrim": "Action overlay visible on card hover or focus.",
@@ -45,7 +47,7 @@
     "ayy-toast__status--error": "Error status tone with alert icon."
   },
   "variants": {
-    "variant": { "values": ["default", "success", "warning", "destructive", "info", "card", "card-split", "long"], "default": "default" },
+    "variant": { "values": ["default", "success", "warning", "destructive", "info", "card", "card-split", "long", "text"], "default": "default" },
     "position": { "values": ["bottom-end", "bottom-start", "bottom-center", "top-end", "top-start", "top-center"], "default": "bottom-end", "component": "Toaster" }
   },
   "states": {
@@ -61,9 +63,9 @@
   },
   "sizes": {
     "density": "Doesn't follow data-density.",
-    "width": "min(22rem, viewport minus 2rem) or min(28rem, viewport minus 2rem) for long text toasts, stacked in the corner given by position; card toasts are min(17.5rem, 100%)."
+    "width": "min(22rem, viewport minus 2rem) or min(28rem, viewport minus 2rem) for long text toasts (a text preview toast is min(22rem, 100%) on its own; its preview stops growing at 11rem, set --ayy-toast-preview-height to change it), stacked in the corner given by position; card toasts are min(17.5rem, 100%)."
   },
-  "js": "toast(message, { description?, variant?, duration?, action?: { label, onClick }, actions?: [{ label, onClick, variant?, ariaLabel? }], copyable?, copyText?, id? }) → { id, dismiss }; toast.success/warning/error/info/long(message, options); toast.card(options) → { id, dismiss, status }; toast.copy(text, options); cardToast(options); inlineToastClass({ tone?, className? }); toast.dismiss(id?); configureToaster({ position?, label?, closeLabel?, clearLabel? }); toastClass({ variant?, className? })",
+  "js": "toast(message, { description?, variant?, duration?, action?: { label, onClick }, actions?: [{ label, onClick, variant?, ariaLabel? }], copyable?, copyText?, id? }) → { id, dismiss }; toast.success/warning/error/info/long/text(message, options); preview?: string | Node (text variant); toast.card(options) → { id, dismiss, status }; toast.copy(text, options); cardToast(options); inlineToastClass({ tone?, className? }); toast.dismiss(id?); configureToaster({ position?, label?, closeLabel?, clearLabel? }); toastClass({ variant?, className? })",
   "react": {
     "import": "import { toast, Toaster, NotificationToast, Toast, InlineToast, CardToast, CardToastThumb, CardToastBackdrop, CardToastImage, CardToastMedia, CardToastScrim, CardToastClose, CardToastCorner, CardToastCenter, CardToastAction, CardToastStatus } from \"@danitesler/ayywi/react\";",
     "components": {
@@ -79,12 +81,13 @@
       "NotificationToast": {
         "renders": "div.ayy-toast",
         "props": {
-          "variant": "\"default\" | \"success\" | \"warning\" | \"destructive\" | \"info\" | \"card\" | \"long\"",
+          "variant": "\"default\" | \"success\" | \"warning\" | \"destructive\" | \"info\" | \"card\" | \"long\" | \"text\"",
+          "preview": "ReactNode — text variant: content of the scrollable preview under the title (a string keeps line breaks; pass elements for formatting)",
           "title": "ReactNode — message text",
           "description": "ReactNode — optional second line",
           "icon": "ReactNode — leading icon",
           "action": "{ label: string, onClick?: () => void }",
-          "copyable": "boolean — show copy button (default true for long variant)",
+          "copyable": "boolean — show copy button (default true for long and text variants)",
           "copyText": "string — custom text to copy",
           "onClose": "() => void — dismiss handler",
           "closeLabel": "string — accessible dismiss name"
@@ -167,7 +170,8 @@
   "a11y": [
     "The region is aria-live=\"polite\"; destructive toasts use role=\"alert\".",
     "Timers pause while the toaster stack or a toast is hovered or focused, so there's time to read it and reach its action.",
-    "Messages are set with textContent — never HTML."
+    "Messages are set with textContent — never HTML.",
+    "A text toast's preview is a focusable region named by the title, so the keyboard can scroll it; it's selectable, and dragging inside it never swipes the toast away."
   ],
   "do": [
     "Use NotificationToast (or toast()) to confirm something happened (Saved, Deployed) or report an async receipt needing no decision.",
@@ -183,6 +187,7 @@
     "Don't put long or important content in a toast — it disappears.",
     "Don't stack several toasts for one action — reuse an id to update it.",
     "Don't put links the user must follow in a toast.",
+    "Don't use the text variant for a short message — use a plain toast; it is for captured text (OCR, a selection, a clipboard copy) the user may want to skim, scroll and copy.",
     "Don't use CardToast for plain text notifications that do not have a visual preview or thumbnail.",
     "Don't use InlineToast as a floating viewport notification — use NotificationToast in the shared toaster region instead.",
     "Don't stack multiple InlineToasts inside one container — update the status tone and message in place."

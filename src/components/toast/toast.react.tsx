@@ -34,10 +34,12 @@ export function Toaster({ position, label, closeLabel, clearLabel }: ToasterProp
 }
 
 export interface NotificationToastProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
-  variant?: "default" | "success" | "warning" | "destructive" | "info" | "card" | "long";
+  variant?: "default" | "success" | "warning" | "destructive" | "info" | "card" | "long" | "text";
   title?: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
+  /** "text" variant: the content of the scrollable preview under the title. A string keeps its line breaks; pass elements for formatting. */
+  preview?: ReactNode;
   action?: { label: string; onClick?: () => void };
   copyable?: boolean;
   copyText?: string;
@@ -51,6 +53,7 @@ export const NotificationToast = /* @__PURE__ */ forwardRef<HTMLDivElement, Noti
     title,
     description,
     icon,
+    preview,
     action,
     copyable,
     copyText,
@@ -64,7 +67,7 @@ export const NotificationToast = /* @__PURE__ */ forwardRef<HTMLDivElement, Noti
 ) {
   const [copied, setCopied] = useState(false);
   const isDestructive = variant === "destructive";
-  const showCopy = copyable ?? (variant === "long");
+  const showCopy = copyable ?? (variant === "long" || variant === "text");
   const classes = cx(
     "ayy-toast",
     variant !== "default" && `ayy-toast--${variant}`,
@@ -82,6 +85,7 @@ export const NotificationToast = /* @__PURE__ */ forwardRef<HTMLDivElement, Noti
     e.stopPropagation();
     const text =
       copyText ??
+      (typeof preview === "string" ? preview : null) ??
       (typeof title === "string"
         ? description && typeof description === "string"
           ? `${title}\n${description}`
@@ -98,10 +102,20 @@ export const NotificationToast = /* @__PURE__ */ forwardRef<HTMLDivElement, Noti
   return (
     <div ref={ref} className={classes} role={isDestructive ? "alert" : undefined} {...props}>
       {defaultIcon && <span className="ayy-toast__icon" aria-hidden="true">{defaultIcon}</span>}
-      {(title || description) && (
+      {(title || description || preview != null) && (
         <div className="ayy-toast__content">
           {title && <p className="ayy-toast__title">{title}</p>}
           {description && <p className="ayy-toast__description">{description}</p>}
+          {preview != null && (
+            <div
+              className="ayy-toast__preview"
+              tabIndex={0}
+              role="region"
+              aria-label={typeof title === "string" ? title : "Text preview"}
+            >
+              {preview}
+            </div>
+          )}
         </div>
       )}
       {action && (

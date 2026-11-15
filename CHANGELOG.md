@@ -12,6 +12,9 @@ All notable changes to ayywi. Semver: renaming or removing a class, token or pro
 
 ### Added
 
+- **[Toast](#/toast)**
+  New text preview toast for captured text such as OCR: a title over a small preview that stops growing at a set height, then scrolls inside, selects, copies and keeps formatting (lists, bold, code).
+
 - **[App shell](#/app-shell)**
   New layout types set how the frame sits on wide screens: docked (as before), contained (a rail of destinations outside rounded panels), floating (the top bar and each panel outlined on a shared background) and header (a bar across the top).
 

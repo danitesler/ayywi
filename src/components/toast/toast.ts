@@ -4,7 +4,7 @@ import { supportsPopover } from "../../lib/position";
 import { iconSvg } from "../icon/icon";
 import { enhanceTooltip, tooltipClass, tooltipContentClass } from "../tooltip/tooltip";
 
-export const toastVariants = ["default", "success", "warning", "destructive", "info", "card", "long"] as const;
+export const toastVariants = ["default", "success", "warning", "destructive", "info", "card", "long", "text"] as const;
 export type ToastVariant = (typeof toastVariants)[number];
 export const toastPositions = ["bottom-end", "bottom-start", "bottom-center", "top-end", "top-start", "top-center"] as const;
 export type ToastPosition = (typeof toastPositions)[number];
@@ -37,7 +37,10 @@ export interface ToastOptions {
   action?: { label: string; onClick: () => void };
   /** Several buttons, after action when both are given. Each closes the toast after it runs. */
   actions?: ToastAction[];
-  /** Show a copy button to copy the message or custom text to clipboard. Default true for "long" variant. */
+  /** "text" variant: the text shown in a small scrollable preview under the title. A string keeps its line breaks;
+      pass an element (a list, headings, bold, code) for formatted content. */
+  preview?: string | Node;
+  /** Show a copy button to copy the message or custom text to clipboard. Default true for "long" and "text" variants. */
   copyable?: boolean;
   /** Custom text to copy to clipboard (defaults to message, or message + description). */
   copyText?: string;
@@ -452,6 +455,16 @@ function showToast(message: string, options: ToastOptions = {}): ToastHandle {
     description.textContent = options.description;
     content.append(description);
   }
+  if (options.preview != null) {
+    const preview = document.createElement("div");
+    preview.className = "ayy-toast__preview";
+    preview.tabIndex = 0;
+    preview.setAttribute("role", "region");
+    preview.setAttribute("aria-label", options.description ?? message);
+    if (typeof options.preview === "string") preview.textContent = options.preview;
+    else preview.append(options.preview);
+    content.append(preview);
+  }
   toast.append(content);
 
   let timer = 0;
@@ -497,7 +510,7 @@ function showToast(message: string, options: ToastOptions = {}): ToastHandle {
     toast.append(actions);
   }
 
-  const showCopy = options.copyable ?? (options.variant === "long");
+  const showCopy = options.copyable ?? (options.variant === "long" || options.variant === "text");
   if (showCopy) {
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
@@ -507,7 +520,8 @@ function showToast(message: string, options: ToastOptions = {}): ToastHandle {
     let copyResetTimer = 0;
     copyBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const textToCopy = options.copyText ?? (options.description ? `${message}\n${options.description}` : message);
+      const previewText = typeof options.preview === "string" ? options.preview : options.preview?.textContent;
+      const textToCopy = options.copyText ?? previewText ?? (options.description ? `${message}\n${options.description}` : message);
       if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) return;
       // Only say "Copied" once the write has gone through; otherwise the button stays as it was, ready to try again.
       navigator.clipboard.writeText(textToCopy).then(() => {
@@ -583,7 +597,8 @@ function attachSwipe(toast: HTMLElement, dismiss: () => void): void {
 
   const onPointerDown = (e: PointerEvent) => {
     // Only primary button and don't drag if clicking buttons
-    if (e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
+    // The text preview scrolls and selects with the pointer, so it never starts a swipe.
+    if (e.button !== 0 || (e.target as HTMLElement).closest("button, .ayy-toast__preview")) return;
     dragStartY = e.clientY;
     currentDeltaY = 0;
     isDragging = true;
@@ -991,6 +1006,8 @@ export const toast = /* @__PURE__ */ Object.assign(showToast, {
   error: ((message, options) => showToast(message, { ...options, variant: "destructive" })) as ToastFn,
   info: ((message, options) => showToast(message, { ...options, variant: "info" })) as ToastFn,
   long: ((message, options) => showToast(message, { ...options, variant: "long" })) as ToastFn,
+  /** A title with a small scrollable preview of captured text, e.g. toast.text("Text captured", { preview }). */
+  text: ((message, options) => showToast(message, { ...options, variant: "text" })) as ToastFn,
   card: cardToast,
   /** Copy text to clipboard and trigger a confirmation toast. */
   copy(text: string, options?: ToastOptions): ToastHandle {

@@ -26,6 +26,9 @@ import {
 const SAMPLE_CARD =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='350' viewBox='0 0 560 350'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%236366f1'/><stop offset='100%' stop-color='%23ec4899'/></linearGradient></defs><rect width='100%' height='100%' fill='url(%23g)'/><rect x='40' y='40' width='480' height='270' rx='12' fill='%23ffffff' fill-opacity='0.15'/><circle cx='80' cy='75' r='8' fill='%23ffffff' fill-opacity='0.6'/><circle cx='105' cy='75' r='8' fill='%23ffffff' fill-opacity='0.4'/><circle cx='130' cy='75' r='8' fill='%23ffffff' fill-opacity='0.4'/><rect x='60' y='110' width='200' height='20' rx='6' fill='%23ffffff' fill-opacity='0.8'/><rect x='60' y='145' width='440' height='12' rx='4' fill='%23ffffff' fill-opacity='0.4'/><rect x='60' y='170' width='380' height='12' rx='4' fill='%23ffffff' fill-opacity='0.4'/><rect x='60' y='210' width='120' height='36' rx='8' fill='%23ffffff' fill-opacity='0.9'/></svg>";
 
+const OCR_TEXT =
+  "Invoice INV-2041\nBilled to Northwind Traders, due Nov 30, 2026.\n- Design system audit — 12 h\n- Component build-out — 38 h\n- Accessibility review — 6 h\nPayment is due within 15 days of the invoice date. Late payments accrue interest at 1.5% per month, and work on open requests pauses until the balance is cleared.\nQuestions about this invoice? Reply to billing@northwind.example.";
+
 export default function Example() {
   const [, setDismissed] = useState(false);
 
@@ -119,6 +122,27 @@ export default function Example() {
         title="Webhook verification secret"
         description="whsec_9b2e8a1f4c7d0e3b5a6f8c2e4d6a8b0c2d4e6f8a0b2c4d6e8f0a2b4c6d8e0f2"
         onClose={() => setDismissed(true)}
+      />
+
+      {/* 8. Text preview toast: captured text, scrolls inside and keeps its formatting */}
+      <NotificationToast
+        variant="text"
+        title="Text captured"
+        copyText={OCR_TEXT}
+        onClose={() => setDismissed(true)}
+        preview={
+          <>
+            <h4>Invoice INV-2041</h4>
+            <p>Billed to <strong>Northwind Traders</strong>, due <strong>Nov 30, 2026</strong>.</p>
+            <ul>
+              <li>Design system audit — 12 h</li>
+              <li>Component build-out — 38 h</li>
+              <li>Accessibility review — 6 h</li>
+            </ul>
+            <p>Payment is due within 15 days of the invoice date. Late payments accrue interest at 1.5% per month, and work on open requests pauses until the balance is cleared.</p>
+            <blockquote>Questions about this invoice? Reply to billing@northwind.example.</blockquote>
+          </>
+        }
       />
     </div>
   );

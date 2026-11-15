@@ -60,7 +60,7 @@
   from { opacity: 0; }
 }
 
-.ayy-toaster:has(.ayy-toast--long) {
+.ayy-toaster:has(.ayy-toast--long, .ayy-toast--text) {
   inline-size: min(28rem, calc(100vw - 2rem));
 }
 
@@ -465,6 +465,125 @@
 
 .ayy-toast--long .ayy-toast__icon {
   margin-block-start: 2px;
+}
+
+/* Text preview toast variant (captured or extracted text: a title and a small scrollable, formattable preview) */
+.ayy-toast--text {
+  align-items: flex-start;
+  font-size: var(--ayy-text-sm);
+  line-height: var(--ayy-leading-normal);
+}
+
+.ayy-toast--text:not(.ayy-toaster .ayy-toast) {
+  inline-size: min(22rem, 100%);
+}
+
+.ayy-toast--text .ayy-toast__content {
+  gap: var(--ayy-space-1-5);
+}
+
+.ayy-toast--text .ayy-toast__title {
+  font-size: var(--ayy-text-sm);
+  line-height: var(--ayy-leading-snug);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Clear of the copy and close buttons in the corner. */
+  padding-inline-end: calc(2 * var(--ayy-size-control-sm) + var(--ayy-space-2));
+}
+
+.ayy-toast--text .ayy-toast__icon {
+  margin-block-start: 2px;
+}
+
+/* Copy and close sit in the top corner, over the toast's own row, so the preview can take the full width. */
+.ayy-toast--text .ayy-tooltip:has(> .ayy-toast__close),
+.ayy-toast--text .ayy-tooltip:has(> .ayy-toast__copy),
+.ayy-toast--text > .ayy-toast__close,
+.ayy-toast--text > .ayy-toast__copy {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--ayy-space-2);
+  inset-inline-end: var(--ayy-space-2);
+}
+
+.ayy-toast--text .ayy-tooltip:has(> .ayy-toast__copy),
+.ayy-toast--text > .ayy-toast__copy {
+  inset-inline-end: calc(var(--ayy-space-2) + var(--ayy-size-control-sm) + var(--ayy-space-1));
+}
+
+.ayy-toast--text .ayy-tooltip > .ayy-toast__close,
+.ayy-toast--text .ayy-tooltip > .ayy-toast__copy {
+  position: static;
+}
+
+.ayy-toast--text .ayy-toast__actions {
+  align-self: flex-start;
+}
+
+.ayy-toast__preview {
+  /* Capped like a card toast's thumbnail; longer text scrolls inside instead of growing the toast. */
+  max-block-size: var(--ayy-toast-preview-height, 11rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  box-sizing: border-box;
+  padding: var(--ayy-space-2);
+  border: 1px solid var(--ayy-color-line);
+  border-radius: var(--ayy-radius-control);
+  background-color: var(--ayy-color-surface);
+  color: var(--ayy-color-text-soft);
+  font-size: var(--ayy-text-s);
+  line-height: var(--ayy-leading-snug);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.ayy-toast__preview:focus-visible {
+  outline: 2px solid var(--ayy-color-ring);
+  outline-offset: 2px;
+}
+
+/* Formatted content: the same few elements a captured page or document produces. */
+.ayy-toast__preview > :where(*) {
+  margin-block: 0;
+  white-space: normal;
+}
+
+.ayy-toast__preview > :where(* + *) {
+  margin-block-start: var(--ayy-space-2);
+}
+
+.ayy-toast__preview :where(h1, h2, h3, h4, h5, h6) {
+  color: var(--ayy-color-text);
+  font-size: var(--ayy-text-s);
+  font-weight: var(--ayy-weight-semibold);
+}
+
+.ayy-toast__preview :where(strong, b) {
+  color: var(--ayy-color-text);
+  font-weight: var(--ayy-weight-semibold);
+}
+
+.ayy-toast__preview :where(ul, ol) {
+  padding-inline-start: var(--ayy-space-4);
+}
+
+.ayy-toast__preview :where(pre) {
+  white-space: pre-wrap;
+}
+
+.ayy-toast__preview :where(code, pre) {
+  font-family: var(--ayy-font-mono);
+}
+
+.ayy-toast__preview :where(blockquote) {
+  padding-inline-start: var(--ayy-space-2);
+  border-inline-start: 2px solid var(--ayy-color-line-strong);
 }
 
 /* Card toast variant (capture preview, video frame, quick access) */
@@ -912,7 +1031,8 @@
   .ayy-toast__scrim {
     background-color: Canvas;
   }
-  .ayy-toast__thumb {
+  .ayy-toast__thumb,
+  .ayy-toast__preview {
     border-color: CanvasText;
   }
   .ayy-toast__copy[data-copied] {

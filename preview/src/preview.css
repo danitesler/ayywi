@@ -382,6 +382,11 @@
   user-select: none;
 }
 
+/* A toast drawn inside an example keeps its own stacking order, so it never rides over the header or sidebar. */
+.pv-stage {
+  isolation: isolate;
+}
+
 .pv-stage__iframe {
   inline-size: 100%;
   border: none;

@@ -502,6 +502,7 @@ Shipped as `@danitesler/ayywi/brands/<name>.css`; make your own with `npx @danit
 - `--ayy-gap`: Gap for .ayy-stack / .ayy-cluster / .ayy-grid / .ayy-spread / .ayy-split and the carousel track.
 - `--ayy-min`: Narrowest column of .ayy-grid (default 16rem) before it drops a column; the aside width of .ayy-split (default 18rem).
 - `--ayy-ratio`: A picture's shape, width ÷ height (1.6, or 1440 / 900), set on a card toast or a view Card's .ayy-card__view-media: the card follows it, within its own minimum and maximum height. Default 16 / 10.
+- `--ayy-toast-preview-height`: The tallest a text toast's preview grows before it scrolls inside, set on a .ayy-toast--text. Default 11rem.
 - `--ayy-slide`: Width of each carousel slide (default min(22rem, 85%)).
 
 ## Utility classes
@@ -3518,6 +3519,7 @@ Category: Feedback. A short message that appears briefly to confirm something ha
 - `.ayy-toast--card-split` — Split card toast variant with media preview thumbnail and text content details.
 - `.ayy-toast--card-split--vertical` — Vertical split card toast variant with media preview stacked above text details.
 - `.ayy-toast--long` — Long text variant with normal text size and copy button.
+- `.ayy-toast--text` — Text preview variant: a title over a small scrollable preview of captured text, with copy button.
 - `.ayy-toast--inline` — Inline feedback pill embedded in a card, toolbar, or form without a toaster region.
 - `.ayy-toast--inline--success` — Success tone for inline toast.
 - `.ayy-toast--inline--busy` — Busy tone for inline toast with spinner.
@@ -3531,6 +3533,7 @@ Category: Feedback. A short message that appears briefly to confirm something ha
 - `.ayy-toast__close` — Close button.
 - `.ayy-toast__backdrop` — Blurred backdrop image behind preview.
 - `.ayy-toast__image` — Foreground preview image or video frame.
+- `.ayy-toast__preview` — Scrollable, selectable text preview inside a text toast; holds plain text or formatted elements.
 - `.ayy-toast__thumb` — Thumbnail container for split card toast preview image.
 - `.ayy-toast__media` — Video or GIF duration badge.
 - `.ayy-toast__scrim` — Action overlay visible on card hover or focus.
@@ -3555,11 +3558,11 @@ Category: Feedback. A short message that appears briefly to confirm something ha
 
 **Sizes**
 - Density — Doesn't follow data-density.
-- Width — min(22rem, viewport minus 2rem) or min(28rem, viewport minus 2rem) for long text toasts, stacked in the corner given by position; card toasts are min(17.5rem, 100%).
+- Width — min(22rem, viewport minus 2rem) or min(28rem, viewport minus 2rem) for long text toasts (a text preview toast is min(22rem, 100%) on its own; its preview stops growing at 11rem, set --ayy-toast-preview-height to change it), stacked in the corner given by position; card toasts are min(17.5rem, 100%).
 
 **React** — `import { toast, Toaster, NotificationToast, Toast, InlineToast, CardToast, CardToastThumb, CardToastBackdrop, CardToastImage, CardToastMedia, CardToastScrim, CardToastClose, CardToastCorner, CardToastCenter, CardToastAction, CardToastStatus } from "@danitesler/ayywi/react";`
 - `<Toaster>` renders nothing — configures the shared region. Props: `position` "bottom-end" | "bottom-start" | "bottom-center" | "top-end" | "top-start" | "top-center"; `label` string — region name (translate); `closeLabel` string — close button name (translate); `clearLabel` string — "Clear all" button text (translate)
-- `<NotificationToast>` renders div.ayy-toast. Props: `variant` "default" | "success" | "warning" | "destructive" | "info" | "card" | "long"; `title` ReactNode — message text; `description` ReactNode — optional second line; `icon` ReactNode — leading icon; `action` { label: string, onClick?: () => void }; `copyable` boolean — show copy button (default true for long variant); `copyText` string — custom text to copy; `onClose` () => void — dismiss handler; `closeLabel` string — accessible dismiss name
+- `<NotificationToast>` renders div.ayy-toast. Props: `variant` "default" | "success" | "warning" | "destructive" | "info" | "card" | "long" | "text"; `preview` ReactNode — text variant: content of the scrollable preview under the title (a string keeps line breaks; pass elements for formatting); `title` ReactNode — message text; `description` ReactNode — optional second line; `icon` ReactNode — leading icon; `action` { label: string, onClick?: () => void }; `copyable` boolean — show copy button (default true for long and text variants); `copyText` string — custom text to copy; `onClose` () => void — dismiss handler; `closeLabel` string — accessible dismiss name
 - `<Toast>` renders div.ayy-toast — alias of NotificationToast. Props: 
 - `<InlineToast>` renders div.ayy-toast--inline. Props: `tone` "default" | "success" | "busy" | "error"; `icon` ReactNode — leading icon
 - `<CardToast>` renders div.ayy-toast.ayy-toast--card. Props: `split` boolean | "horizontal" | "vertical"; `ratio` number | string — the picture's shape, width ÷ height (1.6, or "1440 / 900"): the card follows it between 6.75rem and 14rem tall (sets --ayy-ratio). Default 16 / 10
@@ -3578,6 +3581,7 @@ Category: Feedback. A short message that appears briefly to confirm something ha
 - The region is aria-live="polite"; destructive toasts use role="alert".
 - Timers pause while the toaster stack or a toast is hovered or focused, so there's time to read it and reach its action.
 - Messages are set with textContent — never HTML.
+- A text toast's preview is a focusable region named by the title, so the keyboard can scroll it; it's selectable, and dragging inside it never swipes the toast away.
 
 **Do**
 - Use NotificationToast (or toast()) to confirm something happened (Saved, Deployed) or report an async receipt needing no decision.

@@ -14,6 +14,7 @@ Category: Feedback. A short message that appears briefly to confirm something ha
 - `.ayy-toast--card-split` — Split card toast variant with media preview thumbnail and text content details.
 - `.ayy-toast--card-split--vertical` — Vertical split card toast variant with media preview stacked above text details.
 - `.ayy-toast--long` — Long text variant with normal text size and copy button.
+- `.ayy-toast--text` — Text preview variant: a title over a small scrollable preview of captured text, with copy button.
 - `.ayy-toast--inline` — Inline feedback pill embedded in a card, toolbar, or form without a toaster region.
 - `.ayy-toast--inline--success` — Success tone for inline toast.
 - `.ayy-toast--inline--busy` — Busy tone for inline toast with spinner.
@@ -27,6 +28,7 @@ Category: Feedback. A short message that appears briefly to confirm something ha
 - `.ayy-toast__close` — Close button.
 - `.ayy-toast__backdrop` — Blurred backdrop image behind preview.
 - `.ayy-toast__image` — Foreground preview image or video frame.
+- `.ayy-toast__preview` — Scrollable, selectable text preview inside a text toast; holds plain text or formatted elements.
 - `.ayy-toast__thumb` — Thumbnail container for split card toast preview image.
 - `.ayy-toast__media` — Video or GIF duration badge.
 - `.ayy-toast__scrim` — Action overlay visible on card hover or focus.
@@ -55,11 +57,11 @@ Category: Feedback. A short message that appears briefly to confirm something ha
 
 **Sizes**
 - Density — Doesn't follow data-density.
-- Width — min(22rem, viewport minus 2rem) or min(28rem, viewport minus 2rem) for long text toasts, stacked in the corner given by position; card toasts are min(17.5rem, 100%).
+- Width — min(22rem, viewport minus 2rem) or min(28rem, viewport minus 2rem) for long text toasts (a text preview toast is min(22rem, 100%) on its own; its preview stops growing at 11rem, set --ayy-toast-preview-height to change it), stacked in the corner given by position; card toasts are min(17.5rem, 100%).
 
 **React** — `import { toast, Toaster, NotificationToast, Toast, InlineToast, CardToast, CardToastThumb, CardToastBackdrop, CardToastImage, CardToastMedia, CardToastScrim, CardToastClose, CardToastCorner, CardToastCenter, CardToastAction, CardToastStatus } from "@danitesler/ayywi/react";`
 - `<Toaster>` renders nothing — configures the shared region. Props: `position` "bottom-end" | "bottom-start" | "bottom-center" | "top-end" | "top-start" | "top-center"; `label` string — region name (translate); `closeLabel` string — close button name (translate); `clearLabel` string — "Clear all" button text (translate)
-- `<NotificationToast>` renders div.ayy-toast. Props: `variant` "default" | "success" | "warning" | "destructive" | "info" | "card" | "long"; `title` ReactNode — message text; `description` ReactNode — optional second line; `icon` ReactNode — leading icon; `action` { label: string, onClick?: () => void }; `copyable` boolean — show copy button (default true for long variant); `copyText` string — custom text to copy; `onClose` () => void — dismiss handler; `closeLabel` string — accessible dismiss name
+- `<NotificationToast>` renders div.ayy-toast. Props: `variant` "default" | "success" | "warning" | "destructive" | "info" | "card" | "long" | "text"; `preview` ReactNode — text variant: content of the scrollable preview under the title (a string keeps line breaks; pass elements for formatting); `title` ReactNode — message text; `description` ReactNode — optional second line; `icon` ReactNode — leading icon; `action` { label: string, onClick?: () => void }; `copyable` boolean — show copy button (default true for long and text variants); `copyText` string — custom text to copy; `onClose` () => void — dismiss handler; `closeLabel` string — accessible dismiss name
 - `<Toast>` renders div.ayy-toast — alias of NotificationToast. Props: 
 - `<InlineToast>` renders div.ayy-toast--inline. Props: `tone` "default" | "success" | "busy" | "error"; `icon` ReactNode — leading icon
 - `<CardToast>` renders div.ayy-toast.ayy-toast--card. Props: `split` boolean | "horizontal" | "vertical"; `ratio` number | string — the picture's shape, width ÷ height (1.6, or "1440 / 900"): the card follows it between 6.75rem and 14rem tall (sets --ayy-ratio). Default 16 / 10
@@ -78,6 +80,7 @@ Category: Feedback. A short message that appears briefly to confirm something ha
 - The region is aria-live="polite"; destructive toasts use role="alert".
 - Timers pause while the toaster stack or a toast is hovered or focused, so there's time to read it and reach its action.
 - Messages are set with textContent — never HTML.
+- A text toast's preview is a focusable region named by the title, so the keyboard can scroll it; it's selectable, and dragging inside it never swipes the toast away.
 
 **Do**
 - Use NotificationToast (or toast()) to confirm something happened (Saved, Deployed) or report an async receipt needing no decision.
@@ -93,6 +96,7 @@ Category: Feedback. A short message that appears briefly to confirm something ha
 - Don't put long or important content in a toast — it disappears.
 - Don't stack several toasts for one action — reuse an id to update it.
 - Don't put links the user must follow in a toast.
+- Don't use the text variant for a short message — use a plain toast; it is for captured text (OCR, a selection, a clipboard copy) the user may want to skim, scroll and copy.
 - Don't use CardToast for plain text notifications that do not have a visual preview or thumbnail.
 - Don't use InlineToast as a floating viewport notification — use NotificationToast in the shared toaster region instead.
 - Don't stack multiple InlineToasts inside one container — update the status tone and message in place.
@@ -368,6 +372,30 @@ HTML (also Vue/Svelte/Angular templates, server templates):
       <svg class="ayy-icon ayy-icon--sm" data-ayy-icon="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6.00081 17.9992M17.9992 18L6 6.00085"/></svg>
     </button><span class="ayy-tooltip__content" role="tooltip">Dismiss</span></ayy-tooltip>
   </div>
+
+  <!-- 8. Text preview toast: captured text, scrolls inside and keeps its formatting -->
+  <div class="ayy-toast ayy-toast--text">
+    <div class="ayy-toast__content">
+      <p class="ayy-toast__title">Text captured</p>
+      <div class="ayy-toast__preview" tabindex="0" role="region" aria-label="Text captured">
+        <h4>Invoice INV-2041</h4>
+        <p>Billed to <strong>Northwind Traders</strong>, due <strong>Nov 30, 2026</strong>.</p>
+        <ul>
+          <li>Design system audit — 12 h</li>
+          <li>Component build-out — 38 h</li>
+          <li>Accessibility review — 6 h</li>
+        </ul>
+        <p>Payment is due within 15 days of the invoice date. Late payments accrue interest at 1.5% per month, and work on open requests pauses until the balance is cleared.</p>
+        <blockquote>Questions about this invoice? Reply to billing@northwind.example.</blockquote>
+      </div>
+    </div>
+    <ayy-tooltip class="ayy-tooltip"><button type="button" class="ayy-toast__copy" aria-label="Copy">
+      <svg class="ayy-icon ayy-icon--sm" data-ayy-icon="copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 14.5C7.5 11.2002 7.5 9.55025 8.52513 8.52513C9.55025 7.5 11.2002 7.5 14.5 7.5C17.7998 7.5 19.4497 7.5 20.4749 8.52513C21.5 9.55025 21.5 11.2002 21.5 14.5C21.5 17.7998 21.5 19.4497 20.4749 20.4749C19.4497 21.5 17.7998 21.5 14.5 21.5C11.2002 21.5 9.55025 21.5 8.52513 20.4749C7.5 19.4497 7.5 17.7998 7.5 14.5Z"/><path d="M7.5 16.5C6.10355 16.5 5.40533 16.5 4.84402 16.3036C3.83866 15.9518 3.0482 15.1613 2.69641 14.156C2.5 13.5947 2.5 12.8964 2.5 11.5V9.5C2.5 6.20017 2.5 4.55025 3.52513 3.52513C4.55025 2.5 6.20017 2.5 9.5 2.5H11.5C12.8964 2.5 13.5947 2.5 14.156 2.69641C15.1613 3.0482 15.9518 3.83866 16.3036 4.84402C16.5 5.40533 16.5 6.10355 16.5 7.5"/></svg>
+    </button><span class="ayy-tooltip__content" role="tooltip">Copy</span></ayy-tooltip>
+    <ayy-tooltip class="ayy-tooltip" side="bottom"><button type="button" class="ayy-toast__close" aria-label="Dismiss">
+      <svg class="ayy-icon ayy-icon--sm" data-ayy-icon="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6.00081 17.9992M17.9992 18L6 6.00085"/></svg>
+    </button><span class="ayy-tooltip__content" role="tooltip">Dismiss</span></ayy-tooltip>
+  </div>
 </div>
 ```
 
@@ -401,6 +429,9 @@ import {
 
 const SAMPLE_CARD =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='350' viewBox='0 0 560 350'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%236366f1'/><stop offset='100%' stop-color='%23ec4899'/></linearGradient></defs><rect width='100%' height='100%' fill='url(%23g)'/><rect x='40' y='40' width='480' height='270' rx='12' fill='%23ffffff' fill-opacity='0.15'/><circle cx='80' cy='75' r='8' fill='%23ffffff' fill-opacity='0.6'/><circle cx='105' cy='75' r='8' fill='%23ffffff' fill-opacity='0.4'/><circle cx='130' cy='75' r='8' fill='%23ffffff' fill-opacity='0.4'/><rect x='60' y='110' width='200' height='20' rx='6' fill='%23ffffff' fill-opacity='0.8'/><rect x='60' y='145' width='440' height='12' rx='4' fill='%23ffffff' fill-opacity='0.4'/><rect x='60' y='170' width='380' height='12' rx='4' fill='%23ffffff' fill-opacity='0.4'/><rect x='60' y='210' width='120' height='36' rx='8' fill='%23ffffff' fill-opacity='0.9'/></svg>";
+
+const OCR_TEXT =
+  "Invoice INV-2041\nBilled to Northwind Traders, due Nov 30, 2026.\n- Design system audit — 12 h\n- Component build-out — 38 h\n- Accessibility review — 6 h\nPayment is due within 15 days of the invoice date. Late payments accrue interest at 1.5% per month, and work on open requests pauses until the balance is cleared.\nQuestions about this invoice? Reply to billing@northwind.example.";
 
 export default function Example() {
   const [, setDismissed] = useState(false);
@@ -495,6 +526,27 @@ export default function Example() {
         title="Webhook verification secret"
         description="whsec_9b2e8a1f4c7d0e3b5a6f8c2e4d6a8b0c2d4e6f8a0b2c4d6e8f0a2b4c6d8e0f2"
         onClose={() => setDismissed(true)}
+      />
+
+      {/* 8. Text preview toast: captured text, scrolls inside and keeps its formatting */}
+      <NotificationToast
+        variant="text"
+        title="Text captured"
+        copyText={OCR_TEXT}
+        onClose={() => setDismissed(true)}
+        preview={
+          <>
+            <h4>Invoice INV-2041</h4>
+            <p>Billed to <strong>Northwind Traders</strong>, due <strong>Nov 30, 2026</strong>.</p>
+            <ul>
+              <li>Design system audit — 12 h</li>
+              <li>Component build-out — 38 h</li>
+              <li>Accessibility review — 6 h</li>
+            </ul>
+            <p>Payment is due within 15 days of the invoice date. Late payments accrue interest at 1.5% per month, and work on open requests pauses until the balance is cleared.</p>
+            <blockquote>Questions about this invoice? Reply to billing@northwind.example.</blockquote>
+          </>
+        }
       />
     </div>
   );
