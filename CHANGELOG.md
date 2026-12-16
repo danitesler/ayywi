@@ -10,6 +10,8 @@ All notable changes to ayywi. Semver: renaming or removing a class, token or pro
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-16
+
 ### Added
 
 - **[Toast](#/toast)**
