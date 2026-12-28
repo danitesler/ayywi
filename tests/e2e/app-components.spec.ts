@@ -349,7 +349,8 @@ test("app shell sizes: Small and Medium rows are denser than Big, and the docs' 
   const med = startMed;
   await setSize("sm");
   await expect.poll(height).toBeLessThan(med);
-  expect(await radius()).not.toBe(bigRadius);
+  // Every size has the same slightly rounded corners.
+  expect(await radius()).toBe(bigRadius);
   // The docs page's own shell is Medium; flipping back proves the example keeps its own size.
   await expect(page.locator(".pv-shell")).toHaveClass(/ayy-app-shell--md/);
   await setSize("lg");
