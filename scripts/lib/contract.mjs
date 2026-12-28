@@ -22,6 +22,7 @@ export const PUBLIC_HOOKS = {
   "--ayy-to": "End of a slider range's fill, 0–100.",
   "--ayy-sidebar-w": "App shell sidebar width (default 15rem), set on the .ayy-app-shell. An __resize handle sets it in px while dragging; start the next session with the saved value.",
   "--ayy-detail-w": "App shell detail pane width (default 22rem), set on the .ayy-app-shell. The detail __resize handle sets it in px.",
+  "--ayy-depth": "Nesting depth (0, 1, 2…) of a tree row (.ayy-app-shell__row--tree) inside an App shell sidebar.",
   "--ayy-check-color": "A checkbox's colour, set on the .ayy-checkbox (a token: var(--ayy-accent-brand)…): the border when empty, the fill when checked.",
   "--ayy-check-fg": "The tick on a checkbox with --ayy-check-color, when primary-fg doesn't read on that colour.",
   "--ayy-progress-color": "Progress bar and ring fill colour override.",

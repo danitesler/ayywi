@@ -14,7 +14,9 @@ All notable changes to ayywi. Semver: renaming or removing a class, token or pro
 
 - **[App shell](#/app-shell)**
   The expanded sidebar kept its collapse button at the end of the logo row at all times → the logo's mark shows, and the pointer on the sidebar (or keyboard focus) swaps it for the button in the same spot, expanded or collapsed; touch screens still show both.
-  An `<img>` as the logo's mark was drawn as small as a menu icon → it is 24 px, so an app's own icon can be recognised; its name doesn't move.
+  An `<img>` as the logo's mark was drawn as small as a menu icon → it is 28 px, centred with the name, so an app's own icon can be recognised without shifting the text.
+  Collapsed sidebar groups left empty vertical gaps where their headings were → groups keep a hairline divider in both expanded and collapsed views, headings ease away in the rail, tree rows (`ayy-app-shell__row--tree`, `ayy-app-shell__twist`) and custom glyphs (`ayy-app-shell__glyph`) align on the rail axis, and hover preview opens faster (40 ms).
+  Sidebar links, buttons, toggles and split buttons used full pills → they use slightly rounded square corners (`--ayy-radius-lg`, 8 px) across every size, and list action buttons match link height, padding and icon alignment.
 
 - **Preview**
   The logo and favicon were a plain ring → ayywi has its own icon, a component diamond around a rainbow dot. The Settings and app examples use the medium App shell, as this site does.

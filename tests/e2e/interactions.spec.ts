@@ -316,7 +316,7 @@ for (const renderer of ["react", "html"] as const) {
       await expect.poll(async () => Math.round((await sidebar.boundingBox())!.width)).toBeLessThan(70);
     });
 
-    test("app shell app icon as the mark: 24px on the icons' axis, and the toggle over it works from either side of the brand", async ({ page }) => {
+    test("app shell app icon as the mark: 28px on the icons' axis, and the toggle over it works from either side of the brand", async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await open(page, "app-shell", { renderer });
       const shell = pgShell(page);
@@ -335,7 +335,7 @@ for (const renderer of ["react", "html"] as const) {
         el.prepend(toggle.parentElement === el ? toggle : toggle.parentElement!);
       });
       const mark = head.locator(".ayy-app-shell__brand > img");
-      expect((await mark.boundingBox())!.width).toBe(24);
+      expect((await mark.boundingBox())!.width).toBe(28);
       expect(Math.abs((await mark.evaluate(centre)) - axis)).toBeLessThan(1);
       await head.locator(".ayy-app-shell__toggle").click();
       await expect(shell).toHaveClass(/ayy-app-shell--collapsed/);
