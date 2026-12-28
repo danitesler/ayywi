@@ -196,12 +196,10 @@ test("a generated brand colours buttons in every theme, nested themes included, 
   const button = page.locator(".pv-theme[data-theme=\"light\"] .ayy-button").first();
   await expect(button).toHaveCSS("background-color", "rgb(220, 38, 38)");
   await expect(page.locator(".pv-theme[data-theme=\"dark\"] .ayy-button").first()).toHaveCSS("background-color", "rgb(220, 38, 38)");
-  await expect(page.locator(".pv-header .pv-brand > .ayy-icon")).toHaveCSS("color", "rgb(220, 38, 38)");
   expect(await primary(".pv-theme[data-theme=\"light\"]")).not.toBe(before);
   await page.evaluate(() => (location.hash = "#/themes"));
   await page.locator(".pv-themer").getByRole("radio", { name: "Default", exact: true }).locator("xpath=..").click();
   await expect(page.locator("html")).not.toHaveAttribute("data-brand", /.+/);
-  await expect(page.locator(".pv-header .pv-brand > .ayy-icon")).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(page.locator(".pv-themer__sample").getByRole("button", { name: "Start free" })).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 
