@@ -109,10 +109,15 @@ const SEARCH: { title: string; items: NavItem[] }[] = [
 
 function Brand() {
   return (
-    <NavbarBrand href="#/">
-      <img src={ayywiMark} alt="" width={24} height={24} />
-      ayywi
-    </NavbarBrand>
+    <div className="pv-header__brand">
+      <NavbarBrand href="#/" className="pv-header__name">
+        <img src={ayywiMark} alt="" width={36} height={36} />
+        ayywi
+      </NavbarBrand>
+      <a className="pv-header__by ayy-signature" href="https://danitesler.com/">
+        by Dani Tesler
+      </a>
+    </div>
   );
 }
 

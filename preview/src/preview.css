@@ -17,6 +17,45 @@
   max-inline-size: none;
 }
 
+.pv-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ayy-space-3);
+  min-inline-size: 0;
+}
+
+/* Match Takerr's website header wordmark and icon sizes (36px mark, 18px bold heading). */
+/* ayywi-lint-disable-next-line -- docs chrome: matches the Takerr product website header */
+.pv-header .pv-header__name {
+  gap: 0.625rem;
+  font-size: var(--ayy-text-lg);
+  font-weight: var(--ayy-weight-bold);
+  letter-spacing: -0.02em;
+}
+
+.pv-header__by {
+  color: var(--ayy-color-muted);
+  font-size: var(--ayy-text-xl);
+  font-weight: var(--ayy-weight-regular);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateY(1px);
+  transition: color var(--ayy-duration-base) ease;
+}
+
+@media (hover: hover) {
+  .pv-header__by:hover {
+    color: var(--ayy-color-text);
+  }
+}
+
+.pv-header__by:focus-visible {
+  outline: 2px solid var(--ayy-color-ring);
+  outline-offset: 2px;
+  border-radius: var(--ayy-radius-sm);
+}
+
 /* The tabs sit in the middle of the header, the wordmark at the start and the actions at the end. */
 @media (min-width: 48.001rem) {
   .pv-header .ayy-navbar__inner {
@@ -26,6 +65,12 @@
 
   .pv-header__actions {
     justify-self: end;
+  }
+}
+
+@media (max-width: 64rem) {
+  .pv-header__by {
+    display: none;
   }
 }
 
