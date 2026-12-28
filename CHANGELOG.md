@@ -10,6 +10,11 @@ All notable changes to ayywi. Semver: renaming or removing a class, token or pro
 
 ## Unreleased
 
+### Changed
+
+- **[App shell](#/app-shell)**
+  The expanded sidebar kept its collapse button at the end of the logo row at all times → the logo's mark shows, and the pointer on the sidebar (or keyboard focus) swaps it for the button in the same spot, expanded or collapsed; touch screens still show both.
+
 ## 0.2.0 — 2026-12-16
 
 ### Added

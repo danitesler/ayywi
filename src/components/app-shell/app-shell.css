@@ -632,9 +632,10 @@ ayy-app-shell {
 /* ---- The top row and the logo ----
    The sidebar's first row holds the brand and, in a collapsible sidebar, the collapse __toggle in an __head. The brand is a
    logo with or without its name: a mark (an svg, img or avatar that is a direct child) with a name beside it, or a mark
-   with a wide __logotype. Expanded, the toggle sits at the inline end. In the rail only the mark shows, centred on the
-   same axis as the link icons; resting the pointer on it (or focusing the toggle) swaps it for the toggle, which then
-   expands the sidebar. A brand with no mark has nothing to show in the rail, so the toggle stays there instead. ---- */
+   with a wide __logotype. The mark is centred on the same axis as the link icons, expanded and in the rail. The toggle
+   waits underneath it: the pointer anywhere on the sidebar (or keyboard focus on the toggle) swaps the mark for it, and
+   the row stays put. Where nothing can hover, the expanded sidebar shows both, the toggle at the inline end. A brand with
+   no mark has nothing to swap, so its toggle always shows: at the inline end, or alone in the rail. ---- */
 .ayy-app-shell__head {
   position: relative;
   box-sizing: border-box;
@@ -733,7 +734,7 @@ ayy-app-shell {
     opacity: 0;
   }
 
-  .ayy-app-shell--collapsed > .ayy-app-shell__sidebar:is(:not(.ayy-app-shell--hover-preview > *), :not(:hover, :has(:focus-visible, :popover-open:not(.ayy-tooltip__content))), [data-ayy-hold]) .ayy-app-shell__head:has(> .ayy-app-shell__brand > :is(svg, .ayy-icon, img, .ayy-avatar):not(.ayy-app-shell__logotype)):is(:hover, :has(.ayy-app-shell__toggle:focus-visible)) .ayy-app-shell__toggle {
+  .ayy-app-shell--collapsed > .ayy-app-shell__sidebar:is(:not(.ayy-app-shell--hover-preview > *), :not(:hover, :has(:focus-visible, :popover-open:not(.ayy-tooltip__content))), [data-ayy-hold]):is(:hover, :has(.ayy-app-shell__head .ayy-app-shell__toggle:focus-visible)) .ayy-app-shell__head:has(> .ayy-app-shell__brand > :is(svg, .ayy-icon, img, .ayy-avatar):not(.ayy-app-shell__logotype)) .ayy-app-shell__toggle {
     opacity: 1;
     transition:
       background-color var(--ayy-duration-base) ease,
@@ -741,7 +742,31 @@ ayy-app-shell {
       opacity var(--ayy-duration-fast) ease;
   }
 
-  .ayy-app-shell--collapsed > .ayy-app-shell__sidebar:is(:not(.ayy-app-shell--hover-preview > *), :not(:hover, :has(:focus-visible, :popover-open:not(.ayy-tooltip__content))), [data-ayy-hold]) .ayy-app-shell__head:is(:hover, :has(.ayy-app-shell__toggle:focus-visible)) > .ayy-app-shell__brand > :is(svg, .ayy-icon, img, .ayy-avatar):not(.ayy-app-shell__logotype) {
+  .ayy-app-shell--collapsed > .ayy-app-shell__sidebar:is(:not(.ayy-app-shell--hover-preview > *), :not(:hover, :has(:focus-visible, :popover-open:not(.ayy-tooltip__content))), [data-ayy-hold]):is(:hover, :has(.ayy-app-shell__head .ayy-app-shell__toggle:focus-visible)) .ayy-app-shell__head:has(.ayy-app-shell__toggle) > .ayy-app-shell__brand > :is(svg, .ayy-icon, img, .ayy-avatar):not(.ayy-app-shell__logotype) {
+    opacity: 0;
+  }
+}
+
+/* The expanded sidebar with a pointer: the toggle sits on the mark, so the name (and any action after it) keeps the row. */
+@media (min-width: 48.001rem) and (hover: hover) {
+  .ayy-app-shell:not(:where(.ayy-app-shell--contained:has(> .ayy-app-shell__rail > .ayy-app-shell__brand))) > .ayy-app-shell__sidebar .ayy-app-shell__head:has(> .ayy-app-shell__brand > :is(svg, .ayy-icon, img, .ayy-avatar):not(.ayy-app-shell__logotype)):has(> .ayy-app-shell__toggle, > .ayy-tooltip > .ayy-app-shell__toggle) {
+    padding-inline-end: 0;
+  }
+
+  .ayy-app-shell:not(:where(.ayy-app-shell--contained:has(> .ayy-app-shell__rail > .ayy-app-shell__brand))) > .ayy-app-shell__sidebar .ayy-app-shell__head:has(> .ayy-app-shell__brand > :is(svg, .ayy-icon, img, .ayy-avatar):not(.ayy-app-shell__logotype)):has(> .ayy-app-shell__toggle, > .ayy-tooltip > .ayy-app-shell__toggle) > :is(.ayy-app-shell__toggle, .ayy-tooltip:has(> .ayy-app-shell__toggle)) {
+    inset-inline: 0 auto;
+  }
+
+  .ayy-app-shell:not(:where(.ayy-app-shell--contained:has(> .ayy-app-shell__rail > .ayy-app-shell__brand))) > .ayy-app-shell__sidebar .ayy-app-shell__head:has(> .ayy-app-shell__brand > :is(svg, .ayy-icon, img, .ayy-avatar):not(.ayy-app-shell__logotype)):has(> .ayy-app-shell__toggle, > .ayy-tooltip > .ayy-app-shell__toggle) .ayy-app-shell__toggle {
+    inline-size: var(--_row);
+    transition:
+      background-color var(--ayy-duration-base) ease,
+      border-color var(--ayy-duration-base) ease,
+      opacity var(--ayy-duration-fast) ease;
+  }
+
+  .ayy-app-shell:not(:where(.ayy-app-shell--contained:has(> .ayy-app-shell__rail > .ayy-app-shell__brand))) > .ayy-app-shell__sidebar:not(:is(:hover, :has(.ayy-app-shell__head .ayy-app-shell__toggle:focus-visible))) .ayy-app-shell__head:has(> .ayy-app-shell__brand > :is(svg, .ayy-icon, img, .ayy-avatar):not(.ayy-app-shell__logotype)):has(> .ayy-app-shell__toggle, > .ayy-tooltip > .ayy-app-shell__toggle) .ayy-app-shell__toggle,
+  .ayy-app-shell:not(:where(.ayy-app-shell--contained:has(> .ayy-app-shell__rail > .ayy-app-shell__brand))) > .ayy-app-shell__sidebar:is(:hover, :has(.ayy-app-shell__head .ayy-app-shell__toggle:focus-visible)) .ayy-app-shell__head:has(> .ayy-app-shell__brand > :is(svg, .ayy-icon, img, .ayy-avatar):not(.ayy-app-shell__logotype)):has(> .ayy-app-shell__toggle, > .ayy-tooltip > .ayy-app-shell__toggle) > .ayy-app-shell__brand > :is(svg, .ayy-icon, img, .ayy-avatar):not(.ayy-app-shell__logotype) {
     opacity: 0;
   }
 }
