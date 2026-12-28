@@ -495,6 +495,15 @@ ayy-app-shell {
     display: none;
   }
 
+  /* A split button keeps its main action: there's no room for the menu half beside the icon. */
+  .ayy-app-shell--collapsed > .ayy-app-shell__sidebar:is(:not(.ayy-app-shell--hover-preview > *), :not(:hover, :has(:focus-visible, :popover-open:not(.ayy-tooltip__content))), [data-ayy-hold]) .ayy-button-split > :nth-child(2) {
+    display: none;
+  }
+
+  .ayy-app-shell--collapsed > .ayy-app-shell__sidebar:is(:not(.ayy-app-shell--hover-preview > *), :not(:hover, :has(:focus-visible, :popover-open:not(.ayy-tooltip__content))), [data-ayy-hold]) .ayy-button-split > .ayy-button:first-child {
+    border-radius: var(--ayy-radius-control);
+  }
+
   /* The rail doesn't scroll: no scrollbar beside its icons. Focus moved by keyboard still scrolls a hidden link into view.
      The clip is the row's end padding. A label starts after the icon plus --_gap, and at compact those match, so nothing
      shows. Comfortable and touch grow the row (and that padding) without growing the icon or the gap, so a sliver of the
@@ -671,6 +680,14 @@ ayy-app-shell {
   object-fit: contain;
 }
 
+/* An app's own icon is a tile with its drawing inside, so an img is bigger than a line icon. It grows around the same
+   centre: the axis and the name beside it don't move. */
+.ayy-app-shell__sidebar .ayy-app-shell__brand > img:not(.ayy-icon):not(.ayy-avatar):not(.ayy-app-shell__logotype) {
+  inline-size: var(--ayy-size-icon-lg);
+  block-size: var(--ayy-size-icon-lg);
+  margin-inline: calc((var(--_icon) - var(--ayy-size-icon-lg)) / 2);
+}
+
 /* A name too long for the room beside the toggle is cut with an ellipsis. */
 .ayy-app-shell__sidebar .ayy-app-shell__brand > :not(svg, .ayy-icon, img, .ayy-avatar, .ayy-app-shell__logotype) {
   min-inline-size: 0;
@@ -685,6 +702,7 @@ ayy-app-shell {
 
 .ayy-app-shell__sidebar .ayy-app-shell__head > :is(.ayy-app-shell__toggle, .ayy-tooltip:has(> .ayy-app-shell__toggle)) {
   position: absolute;
+  z-index: 1; /* over the faded mark, also when the toggle is written before the brand */
   inset-block-start: 0;
   inset-inline-end: 0;
 }

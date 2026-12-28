@@ -316,6 +316,31 @@ for (const renderer of ["react", "html"] as const) {
       await expect.poll(async () => Math.round((await sidebar.boundingBox())!.width)).toBeLessThan(70);
     });
 
+    test("app shell app icon as the mark: 24px on the icons' axis, and the toggle over it works from either side of the brand", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await open(page, "app-shell", { renderer });
+      const shell = pgShell(page);
+      const head = shell.locator(".ayy-app-shell__sidebar .ayy-app-shell__head");
+      const centre = (el: Element) => {
+        const box = el.getBoundingClientRect();
+        return box.x + box.width / 2;
+      };
+      const axis = await shell.locator(".ayy-app-shell__sidebar .ayy-app-shell__link > svg").first().evaluate(centre);
+      await head.evaluate((el) => {
+        const brand = el.querySelector(".ayy-app-shell__brand")!;
+        const img = Object.assign(new Image(32, 32), { alt: "", src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'/%3E" });
+        const toggle = el.querySelector(".ayy-app-shell__toggle")!;
+        brand.querySelector("svg")!.style.display = "none";
+        brand.prepend(img);
+        el.prepend(toggle.parentElement === el ? toggle : toggle.parentElement!);
+      });
+      const mark = head.locator(".ayy-app-shell__brand > img");
+      expect((await mark.boundingBox())!.width).toBe(24);
+      expect(Math.abs((await mark.evaluate(centre)) - axis)).toBeLessThan(1);
+      await head.locator(".ayy-app-shell__toggle").click();
+      await expect(shell).toHaveClass(/ayy-app-shell--collapsed/);
+    });
+
     test("app shell sidebar toggle names its action in a tooltip", async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await open(page, "app-shell", { renderer });
