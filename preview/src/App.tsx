@@ -30,6 +30,7 @@ import {
   Tooltip,
 } from "@danitesler/ayywi/react";
 import { commandMatches } from "@danitesler/ayywi";
+import ayywiMark from "./ayywi-mark.svg";
 import { components, sidebarEntries, type ComponentEntry } from "./data";
 import { brandPage } from "./pages/Brand";
 import { changelogPage, ChangelogPage } from "./pages/Changelog";
@@ -108,10 +109,8 @@ const SEARCH: { title: string; items: NavItem[] }[] = [
 
 function Brand() {
   return (
-    <NavbarBrand href="#/" className="pv-brand">
-      <svg className="ayy-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="3" />
-      </svg>
+    <NavbarBrand href="#/">
+      <img src={ayywiMark} alt="" width={24} height={24} />
       ayywi
     </NavbarBrand>
   );

@@ -236,7 +236,7 @@ function SettingsShell({ settings, titleId }: { settings: AppSettings; titleId: 
     requestAnimationFrame(() => sidebar.current?.querySelector<HTMLElement>(`a[href="${from}"]`)?.focus());
   };
   return (
-    <AppShell settings>
+    <AppShell settings size="md">
       <AppShellSidebar ref={sidebar}>
         <AppShellTitle id={titleId}>Settings</AppShellTitle>
         <AppShellNav aria-label="Settings">
@@ -345,7 +345,7 @@ function AppFrame({ brand, groups, tabs, current, barActions, footer, settings, 
     </AppShellBrand>
   );
   return (
-    <AppShell className="pv-app">
+    <AppShell className="pv-app" size="md">
       <AppShellBar>
         {brandLink}
         {barActions}

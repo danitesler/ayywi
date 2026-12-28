@@ -161,7 +161,8 @@ export const DialogContent = /* @__PURE__ */ forwardRef<HTMLDialogElement, Dialo
       aria-describedby={ctx.hasDescription ? ctx.descriptionId : undefined}
       onClose={(event) => {
         onClose?.(event);
-        if (ctx.open) ctx.setOpen(false);
+        // The event arrives a task after close(): a dialog opened again in between must stay open.
+        if (ctx.open && !event.currentTarget.open) ctx.setOpen(false);
       }}
       onClick={(event) => {
         onClick?.(event);

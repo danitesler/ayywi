@@ -10,6 +10,24 @@ All notable changes to ayywi. Semver: renaming or removing a class, token or pro
 
 ## Unreleased
 
+### Changed
+
+- **[App shell](#/app-shell)**
+  The expanded sidebar kept its collapse button at the end of the logo row at all times → the logo's mark shows, and the pointer on the sidebar (or keyboard focus) swaps it for the button in the same spot, expanded or collapsed; touch screens still show both.
+  An `<img>` as the logo's mark was drawn as small as a menu icon → it is 24 px, so an app's own icon can be recognised; its name doesn't move.
+
+- **Preview**
+  The logo and favicon were a plain ring → ayywi has its own icon, a component diamond around a rainbow dot. The Settings and app examples use the medium App shell, as this site does.
+
+### Fixed
+
+- **[Dialog](#/dialog)**
+  A React dialog opened again right after closing could close by itself → it stays open.
+
+- **[App shell](#/app-shell)**
+  A split button in a collapsed sidebar showed half its icon beside a cut-off menu arrow → it shows its main action's icon alone, and the whole button when the sidebar opens.
+  A collapse button written before the logo couldn't be clicked where the two overlap → it can.
+
 ## 0.2.0 — 2026-12-16
 
 ### Added

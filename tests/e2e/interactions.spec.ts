@@ -296,9 +296,9 @@ for (const renderer of ["react", "html"] as const) {
       await expect(shell).not.toHaveClass(/ayy-app-shell--collapsed/);
       await expect.poll(async () => Math.round((await sidebar.boundingBox())!.width)).toBeGreaterThan(200);
 
-      // Toggle again collapses it. The rail slides out from under the stationary pointer; the hold keeps the
-      // preview shut on the way out, then lets go once the pointer is clear. A broken hold would stick the preview
-      // open under the pointer instead of settling back to the rail.
+      // Toggle again collapses it. The toggle sits where the mark was, so the pointer is still on the rail; the
+      // hold keeps the preview shut until the pointer leaves. A broken hold would stick the preview open under the
+      // pointer instead of settling back to the rail.
       const icon = sidebar.locator(".ayy-app-shell__link:has(svg)").first().locator("svg");
       const iconXOpen = (await icon.boundingBox())!.x;
       await toggle.click();
@@ -308,11 +308,37 @@ for (const renderer of ["react", "html"] as const) {
       expect(Math.round((await sidebar.boundingBox())!.width)).toBeLessThan(70);
       // The icons barely move between the open sidebar and the rail: rows keep their place.
       expect(Math.abs((await icon.boundingBox())!.x - iconXOpen)).toBeLessThan(6);
-      // Coming back previews again, and leaving collapses it back.
+      // Leaving and coming back previews again, and leaving collapses it back.
+      await main.hover();
       await sidebar.hover();
       await expect.poll(async () => Math.round((await sidebar.boundingBox())!.width)).toBeGreaterThan(200);
       await main.hover();
       await expect.poll(async () => Math.round((await sidebar.boundingBox())!.width)).toBeLessThan(70);
+    });
+
+    test("app shell app icon as the mark: 24px on the icons' axis, and the toggle over it works from either side of the brand", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await open(page, "app-shell", { renderer });
+      const shell = pgShell(page);
+      const head = shell.locator(".ayy-app-shell__sidebar .ayy-app-shell__head");
+      const centre = (el: Element) => {
+        const box = el.getBoundingClientRect();
+        return box.x + box.width / 2;
+      };
+      const axis = await shell.locator(".ayy-app-shell__sidebar .ayy-app-shell__link > svg").first().evaluate(centre);
+      await head.evaluate((el) => {
+        const brand = el.querySelector(".ayy-app-shell__brand")!;
+        const img = Object.assign(new Image(32, 32), { alt: "", src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'/%3E" });
+        const toggle = el.querySelector(".ayy-app-shell__toggle")!;
+        brand.querySelector("svg")!.style.display = "none";
+        brand.prepend(img);
+        el.prepend(toggle.parentElement === el ? toggle : toggle.parentElement!);
+      });
+      const mark = head.locator(".ayy-app-shell__brand > img");
+      expect((await mark.boundingBox())!.width).toBe(24);
+      expect(Math.abs((await mark.evaluate(centre)) - axis)).toBeLessThan(1);
+      await head.locator(".ayy-app-shell__toggle").click();
+      await expect(shell).toHaveClass(/ayy-app-shell--collapsed/);
     });
 
     test("app shell sidebar toggle names its action in a tooltip", async ({ page }) => {
@@ -372,7 +398,7 @@ for (const renderer of ["react", "html"] as const) {
       await expect(tip).toHaveText("Expand");
     });
 
-    test("app shell logo: mark, link icons and toggle share one axis; in the rail the pointer on the mark swaps in the toggle", async ({ page }) => {
+    test("app shell logo: mark, link icons and toggle share one axis; the pointer on the sidebar swaps the mark for the toggle", async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
       await open(page, "app-shell", { renderer });
       if (renderer === "react") {
@@ -409,7 +435,7 @@ for (const renderer of ["react", "html"] as const) {
       await expect(toggle).toHaveCSS("opacity", "1");
       await expect(mark).toHaveCSS("opacity", "0");
       expect(Math.round((await sidebar.boundingBox())!.width)).toBeLessThan(70);
-      // Clicking it expands the sidebar; the axis holds, and the toggle is now at the inline end of the row.
+      // Clicking it expands the sidebar; the axis holds, and the toggle keeps the mark's place.
       await toggle.click();
       await expect(shell).not.toHaveClass(/ayy-app-shell--collapsed/);
       await expect.poll(async () => Math.round((await sidebar.boundingBox())!.width)).toBeGreaterThan(200);
@@ -417,13 +443,36 @@ for (const renderer of ["react", "html"] as const) {
       await expect(mark).toHaveCSS("opacity", "1");
       await expect
         .poll(async () => {
-          const xs = await axes();
-          return flat([xs[0], ...xs.slice(2)]);
+          return flat(await axes());
         })
         .toBeLessThan(0.75);
-      const sideBox = (await sidebar.boundingBox())!;
-      const toggleBox = (await toggle.boundingBox())!;
-      expect(toggleBox.x).toBeGreaterThan(sideBox.x + sideBox.width / 2);
+      await expect(toggle).toHaveCSS("opacity", "0");
+      // The pointer anywhere on the sidebar brings the toggle back, not only on the logo row.
+      await sidebar.locator(".ayy-app-shell__link").nth(1).hover();
+      await expect(toggle).toHaveCSS("opacity", "1");
+      await expect(mark).toHaveCSS("opacity", "0");
+      await main.hover();
+      await expect(toggle).toHaveCSS("opacity", "0");
+      // Keyboard focus shows it too, and Enter collapses the sidebar.
+      await keyboardFocus(toggle);
+      await expect(toggle).toHaveCSS("opacity", "1");
+      await expect(mark).toHaveCSS("opacity", "0");
+      await page.keyboard.press("Enter");
+      await expect(shell).toHaveClass(/ayy-app-shell--collapsed/);
+    });
+
+    test("app shell logo: without hover the expanded sidebar shows the mark and the toggle", async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: true, isMobile: true });
+      const page = await context.newPage();
+      await open(page, "app-shell", { renderer });
+      const sidebar = pgShell(page).locator(".ayy-app-shell__sidebar");
+      const mark = sidebar.locator(".ayy-app-shell__head .ayy-app-shell__brand > svg");
+      const toggle = sidebar.locator(".ayy-app-shell__head .ayy-app-shell__toggle");
+      await expect(mark).toHaveCSS("opacity", "1");
+      await expect(toggle).toHaveCSS("opacity", "1");
+      const markBox = (await mark.boundingBox())!;
+      expect((await toggle.boundingBox())!.x).toBeGreaterThan(markBox.x + markBox.width);
+      await context.close();
     });
 
     test("app shell workspace: drag and keys resize the sidebar, a double click resets", async ({ page }) => {
