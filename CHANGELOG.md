@@ -10,6 +10,11 @@ All notable changes to ayywi. Semver: renaming or removing a class, token or pro
 
 ## Unreleased
 
+### Changed
+
+- **[Settings](#/settings)**
+  The Settings pattern and docs now include a default **Startup** group for desktop apps (**Launch at login** `Switch`, on by default, and **When the window is closed** `Select`) and a desktop **App icon** style picker in Appearance (**Dark**, **Light**, **Accent**).
+
 ## 0.2.1 — 2026-12-28
 
 ### Changed

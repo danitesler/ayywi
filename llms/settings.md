@@ -64,6 +64,7 @@ Category: Forms. A layout for preferences as rows, with a label and a short hint
 - On phones, use link rows with the current value for anything with more than a few choices, and open a sub-page.
 - Put Sign out or Delete account last, in its own group, as a destructive link row.
 - For appearance settings, use the same two controls in every product: Mode (System, Light, Dark) as a Select whose pictures are SettingsScreens, applied with setTheme(); and Theme as a Select of THEME_PRESETS whose pictures are a Swatch (ayy-swatch) with the theme's accent as --ayy-swatch, applied with setBrand(), setThemeCustomization() and setIconPack(). A theme carries the accent, surfaces, corners, fonts and icons, so don't offer them as separate settings: a cog button beside Theme opens a dialog with them (Accent colour swatches, Surface and Corners segmented controls, Font, Icons and Density selects) and a live preview, filled in with the current theme, and saving a change makes it the Theme select's last option, Custom. Text direction is a Select with SettingsScreen pictures (dir on the screen). Reduce motion as a Switch, Language as a Select, and Reset appearance as a destructive link row. Apply each at once.
+- For desktop apps, always include an App icon picker in Appearance (Select with icon pictures: Dark — white icon on dark background, Light — dark icon on white background, Accent — dark icon with white dot on the app's accent background; default Dark; updates the Dock/taskbar icon and sidebar mark) and a Startup group by default with Launch at login (Switch, default on, hint "<App> starts quietly in the menu bar." on macOS or "tray" elsewhere) and When the window is closed (Select, default "tray": "Keep in the Dock and menu bar" on macOS only, "Keep in the menu bar" on macOS or "Keep in the tray" elsewhere, and "Quit <App>").
 
 **Don't**
 - Don't add a Save button for switches and selects that apply at once; save as they change and confirm with a Toast if needed.
@@ -79,18 +80,37 @@ HTML (also Vue/Svelte/Angular templates, server templates):
 
 ```html
 <div style="inline-size: 100%; max-inline-size: 36rem">
-  <section class="ayy-settings" aria-labelledby="set-preferences-1-html">
-    <h2 id="set-preferences-1-html" class="ayy-settings__title">General</h2>
+  <section class="ayy-settings" aria-labelledby="set-preferences-0-html">
+    <h2 id="set-preferences-0-html" class="ayy-settings__title">Startup</h2>
     <div class="ayy-settings__list">
       <div class="ayy-settings__row">
         <div class="ayy-settings__text">
-          <label class="ayy-settings__label" for="set-login-html">Open at login</label>
-          <p class="ayy-settings__hint" id="set-login-hint-html">Start in the menu bar when you sign in.</p>
+          <label class="ayy-settings__label" for="set-login-html">Launch at login</label>
+          <p class="ayy-settings__hint" id="set-login-hint-html">Starts quietly in the menu bar.</p>
         </div>
         <div class="ayy-settings__control">
           <input type="checkbox" role="switch" class="ayy-switch" id="set-login-html" aria-describedby="set-login-hint-html" checked="" />
         </div>
       </div>
+      <div class="ayy-settings__row">
+        <div class="ayy-settings__text">
+          <label class="ayy-settings__label" for="set-close-html">When the window is closed</label>
+        </div>
+        <div class="ayy-settings__control">
+          <div class="ayy-select">
+            <select class="ayy-select__control" id="set-close-html">
+              <option value="dock-tray">Keep in the Dock and menu bar</option>
+              <option value="tray" selected="">Keep in the menu bar</option>
+              <option value="quit">Quit app</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="ayy-settings" aria-labelledby="set-preferences-1-html">
+    <h2 id="set-preferences-1-html" class="ayy-settings__title">General</h2>
+    <div class="ayy-settings__list">
       <div class="ayy-settings__row">
         <div class="ayy-settings__text">
           <label class="ayy-settings__label" for="set-startup-html">Startup page</label>
@@ -156,10 +176,19 @@ import { Select, Settings, SettingsRow, Switch } from "@danitesler/ayywi/react";
 export default function Example() {
   return (
     <div style={{ inlineSize: "100%", maxInlineSize: "36rem" }}>
-      <Settings title="General">
-        <SettingsRow label="Open at login" htmlFor="set-login" hint="Start in the menu bar when you sign in.">
+      <Settings title="Startup">
+        <SettingsRow label="Launch at login" htmlFor="set-login" hint="Starts quietly in the menu bar.">
           <Switch id="set-login" aria-describedby="set-login-hint" defaultChecked />
         </SettingsRow>
+        <SettingsRow label="When the window is closed" htmlFor="set-close">
+          <Select id="set-close" defaultValue="tray">
+            <option value="dock-tray">Keep in the Dock and menu bar</option>
+            <option value="tray">Keep in the menu bar</option>
+            <option value="quit">Quit app</option>
+          </Select>
+        </SettingsRow>
+      </Settings>
+      <Settings title="General">
         <SettingsRow label="Startup page" htmlFor="set-startup">
           <Select id="set-startup" defaultValue="inbox">
             <option value="inbox">Inbox</option>

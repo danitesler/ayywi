@@ -1,16 +1,35 @@
 <div style="inline-size: 100%; max-inline-size: 36rem">
-  <section class="ayy-settings" aria-labelledby="set-preferences-1-html">
-    <h2 id="set-preferences-1-html" class="ayy-settings__title">General</h2>
+  <section class="ayy-settings" aria-labelledby="set-preferences-0-html">
+    <h2 id="set-preferences-0-html" class="ayy-settings__title">Startup</h2>
     <div class="ayy-settings__list">
       <div class="ayy-settings__row">
         <div class="ayy-settings__text">
-          <label class="ayy-settings__label" for="set-login-html">Open at login</label>
-          <p class="ayy-settings__hint" id="set-login-hint-html">Start in the menu bar when you sign in.</p>
+          <label class="ayy-settings__label" for="set-login-html">Launch at login</label>
+          <p class="ayy-settings__hint" id="set-login-hint-html">Starts quietly in the menu bar.</p>
         </div>
         <div class="ayy-settings__control">
           <input type="checkbox" role="switch" class="ayy-switch" id="set-login-html" aria-describedby="set-login-hint-html" checked="" />
         </div>
       </div>
+      <div class="ayy-settings__row">
+        <div class="ayy-settings__text">
+          <label class="ayy-settings__label" for="set-close-html">When the window is closed</label>
+        </div>
+        <div class="ayy-settings__control">
+          <div class="ayy-select">
+            <select class="ayy-select__control" id="set-close-html">
+              <option value="dock-tray">Keep in the Dock and menu bar</option>
+              <option value="tray" selected="">Keep in the menu bar</option>
+              <option value="quit">Quit app</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="ayy-settings" aria-labelledby="set-preferences-1-html">
+    <h2 id="set-preferences-1-html" class="ayy-settings__title">General</h2>
+    <div class="ayy-settings__list">
       <div class="ayy-settings__row">
         <div class="ayy-settings__text">
           <label class="ayy-settings__label" for="set-startup-html">Startup page</label>

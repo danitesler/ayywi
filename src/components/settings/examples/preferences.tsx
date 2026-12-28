@@ -3,10 +3,19 @@ import { Select, Settings, SettingsRow, Switch } from "@danitesler/ayywi/react";
 export default function Example() {
   return (
     <div style={{ inlineSize: "100%", maxInlineSize: "36rem" }}>
-      <Settings title="General">
-        <SettingsRow label="Open at login" htmlFor="set-login" hint="Start in the menu bar when you sign in.">
+      <Settings title="Startup">
+        <SettingsRow label="Launch at login" htmlFor="set-login" hint="Starts quietly in the menu bar.">
           <Switch id="set-login" aria-describedby="set-login-hint" defaultChecked />
         </SettingsRow>
+        <SettingsRow label="When the window is closed" htmlFor="set-close">
+          <Select id="set-close" defaultValue="tray">
+            <option value="dock-tray">Keep in the Dock and menu bar</option>
+            <option value="tray">Keep in the menu bar</option>
+            <option value="quit">Quit app</option>
+          </Select>
+        </SettingsRow>
+      </Settings>
+      <Settings title="General">
         <SettingsRow label="Startup page" htmlFor="set-startup">
           <Select id="set-startup" defaultValue="inbox">
             <option value="inbox">Inbox</option>
